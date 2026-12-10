@@ -28,7 +28,8 @@ D:\SFT\
 │   ├── M7_EVIDENCE_LOG.md 证据账本（真值源）
 │   ├── CONSOLE.md         派生视图（机器生成）
 │   ├── discoveries/       发现日志（三态索引）
-│   └── dev-log/           开发日志
+│   ├── dev-log/           开发日志
+│   └── code-wiki/         结构化 Code Wiki（架构/模块/API/运行/依赖）
 ├── scripts/               校验器（副本，见 ADR-0001 决策 2）
 ├── spec/
     ├── degradation-gate/  P-011 降级传播门禁
@@ -93,7 +94,7 @@ D:\SFT\
   "declared": {
     "spec_feature_dirs": 7,
     "adr_files": 2,
-    "dev_logs": 3,
+    "dev_logs": 4,
     "scripts": 10,
     "templates": 6,
     "hooks": 5,
@@ -115,3 +116,30 @@ D:\SFT\
   ]
 }
 ```
+
+## 11. Code Wiki（结构化文档集）
+
+> 面向维护者的完整代码说明，覆盖整体架构、模块职责、关键类与函数、依赖关系与运行方式。
+> 快照：2026-12-03；入口：[docs/code-wiki/README.md](./docs/code-wiki/README.md)。
+
+| 文档 | 内容 |
+|---|---|
+| [总览](./docs/code-wiki/01-overview.md) | 项目定位、两个工作平面、当前实测状态、术语表、边界 |
+| [架构](./docs/code-wiki/02-architecture.md) | 分层架构、数据流、目录契约、设计原则、架构缺口 |
+| [模块](./docs/code-wiki/03-modules.md) | 12 个模块的职责、输入输出、退出码、依赖 |
+| [关键类与函数](./docs/code-wiki/04-key-api.md) | 类/数据类/函数签名与行号索引 |
+| [Spec_Runner](./docs/code-wiki/05-spec-runner.md) | 事件模型、命令面、决策链、锚点、返工图 |
+| [工作流](./docs/code-wiki/06-workflow.md) | 十步流程、批次档位、断言/证据分级、RULE-5 |
+| [运行手册](./docs/code-wiki/07-running.md) | 安装、健康检查、命令配方、批次清单、故障排查 |
+| [依赖关系](./docs/code-wiki/08-dependencies.md) | 标准库依赖、跨仓依赖、版本矩阵、失效模式 |
+| [数据与制品](./docs/code-wiki/09-data-artifacts.md) | 台账/事件/决策/stats/hits/四文档的数据契约 |
+
+## 12. 路线总纲（SFT 全生命周期）
+
+> 调研日期：2026-12-04。范围：数据质量与流程建设 → 进阶微调与模型对齐 → 自动化评测与误差分析 → 部署验收。
+
+| 文档 | 内容 |
+|---|---|
+| [SFT 管线路线总纲](./docs/roadmap/SFT_PIPELINE_ROADMAP.md) | 四段路线、P0-P5 阶段、G0-G4 门禁、四类 manifest、风险与决策点 |
+| [社区开源框架调研](./docs/roadmap/FRAMEWORK_RESEARCH.md) | 数据/训练/评测/部署四段框架对比、Amazon/DeepSeek/Google 等企业项目、gfx1151 适配、许可证与证据表 |
+| [集群微调规模分析](./docs/roadmap/CLUSTER_SCALE_ANALYSIS.md) | 内存/时间/多站三维规模边界、MoE vs Dense、多站参数上限、外部案例 A1–A20、M/T/P 三级判据 |

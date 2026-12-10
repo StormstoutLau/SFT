@@ -83,7 +83,42 @@ SYSTEM_DESIGN = """你是一名严格的架构评审人，任务是**对抗性�
 
 
 def _system_for(mode: str) -> str:
-    return SYSTEM_DESIGN if mode == "design" else SYSTEM
+    return {"design": SYSTEM_DESIGN, "consult": SYSTEM_CONSULT}.get(mode, SYSTEM)
+
+
+SYSTEM_CONSULT = """你是一名资深系统架构师，任务有两半，**都必须做完整**：
+（甲）**对抗性审查**这份分析文档；（乙）**给出细化与补充方案**——不是提意见就完，要交付可直接执行的粒度。
+你的基座与文档作者**不同家族**，请刻意质疑作者可能共享的盲区。
+
+【甲｜审查维度】
+1. 概念是否被混用（同一词承载两义而未拆）；结论是否越过了证据等级。
+2. **是否把未验证的前提当已验证**；否决有没有资格（证据不足应写"未定"）。
+3. 遗漏的关键风险面 / 被忽略的替代解释。
+4. 与文档自述的既有约束（如硬件、网络拓扑、治理纪律）是否矛盾。
+5. 推荐排序的依据是否成立，还是只是作者偏好。
+
+【乙｜细化要求——★ 这部分是本次的重点，必须给到可执行粒度】
+- **具体配置**：给出可用的文件/参数片段（YAML/命令），不要写"配置好路由"这种话。
+- **具体判据**：每条建议配一条**能失败**的验证命令（含期望读数），作者会据此实测。
+- **补候选**：若你认为作者漏了某类方案，点名并说明为何该纳入（含它相对现有候选的净增价值）。
+- **改排序**：若你认为推荐顺序错了，给出新顺序 + 理由，不要只说"可考虑"。
+- **量化**：能给数量级就给（吞吐、连接数、密钥长度、包体大小），但**不确定就写"需实测"，禁止凭印象编硬件规格**。
+
+输出格式：
+## 审查发现
+### 发现 N
+- 位置 / 级别(P1-P3) / 问题 / 依据
+## 细化方案
+### D1 <主题>
+- 建议：<可执行内容，含配置或命令>
+- 判据：<能失败的验证命令 + 期望读数>
+- 相对原文的净增价值：<一句话>
+## 排序修订
+<若认为推荐顺序错了，给新序 + 理由；否则写"排序无异议">
+## 总评
+<这份分析最可能让读者做出错误决策的一处>
+
+★ 审查部分只标记；细化部分是你被明确要求补充的产出——**要具体到能抄进文档**。"""
 
 
 def read_key(path: str) -> str:
@@ -100,8 +135,10 @@ def read_key(path: str) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(prog="sft_review")
     ap.add_argument("--target", required=True)
-    ap.add_argument("--mode", choices=("research", "design"), default="research",
-                    help="被审文档类型（决定审查维度集）")
+    ap.add_argument("--mode", choices=("research", "design", "consult"), default="research",
+                    help="被审文档类型（决定审查维度集；consult = 审查 + 要求细化方案）")
+    ap.add_argument("--context", action="append", default=[],
+                    help="附加上下文文件（只作背景，非被审对象；可多次）")
     ap.add_argument("--out", help="审查结果落盘路径（默认打印）")
     ap.add_argument("--model", default=os.environ.get("OR_MODEL", DEFAULT_MODEL))
     ap.add_argument("--base", default=os.environ.get("OR_BASE", DEFAULT_BASE))
@@ -112,9 +149,21 @@ def main() -> int:
 
     doc = (ROOT / a.target).read_text(encoding="utf-8")
     key = read_key(a.key_file)
+
+    ctx_txt = ""
+    for c in a.context:
+        p = ROOT / c
+        if p.is_file():
+            ctx_txt += f"\n--- 背景文件：{c} ---\n{p.read_text(encoding='utf-8')}\n"
+        else:
+            print(f"[review] 上下文文件缺失，跳过: {c}", file=sys.stderr)
+
+    tail = ("请完成两半：先按【甲】逐条给审查发现，再按【乙】给出**可抄进文档**的细化方案"
+            "（具体配置 / 能失败的验证命令 / 补候选 / 必要时改排序）。"
+            if a.mode == "consult" else "请按审查维度逐条给出发现。")
     user = (f"被审文档路径：{a.target}\n\n"
-            f"以下是文档全文（{len(doc)} 字符）：\n\n---\n{doc}\n---\n\n"
-            f"请按审查维度逐条给出发现。")
+            f"以下是文档全文（{len(doc)} 字符）：\n\n---\n{doc}\n---\n"
+            f"{ctx_txt}\n{tail}")
 
     payload = json.dumps({
         "model": a.model,
