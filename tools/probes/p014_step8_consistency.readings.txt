@@ -1,0 +1,97 @@
+P-014 Step 8 文档一致性机械读数
+仓库根：D:\SFT
+
+== A front-matter 七字段 + depends 链 ==
+  RESEARCH: id=data-layer-RESEARCH v1.2 status=draft date=2026-12-11 depends=[domain-sft-pipeline-DESIGN] upstream=null
+  DESIGN: id=data-layer-DESIGN v1.2 status=draft date=2026-12-11 depends=[data-layer-RESEARCH] upstream=null
+  IMPLEMENTATION: id=data-layer-IMPLEMENTATION v1.3 status=draft date=2026-12-11 depends=[data-layer-DESIGN, data-layer-RESEARCH] upstream=null
+  CHECKLIST: id=data-layer-CHECKLIST v1.1 status=accepting date=2026-12-11 depends=[data-layer-IMPLEMENTATION, data-layer-DESIGN] upstream=null
+  RESEARCH depends → domain-sft-pipeline-DESIGN（仓内他批）
+  DESIGN depends → data-layer-RESEARCH（本批）
+  IMPLEMENTATION depends → data-layer-DESIGN（本批）
+  IMPLEMENTATION depends → data-layer-RESEARCH（本批）
+  CHECKLIST depends → data-layer-IMPLEMENTATION（本批）
+  CHECKLIST depends → data-layer-DESIGN（本批）
+
+== B 模块对齐 DESIGN §3.3 ↔ IMPLEMENTATION §3.0 ==
+  DESIGN 模块 13 个 / IMPLEMENTATION 模块 13 个
+  DESIGN 落点一致：13/13
+
+== C 接口签名对齐 DESIGN §4 ↔ IMPLEMENTATION §4 ==
+  DESIGN 签名 15 条 / IMPLEMENTATION 签名 15 条
+  CLI 参数集 DESIGN=['--attribution-timeout', '--bench', '--input', '--num-proc', '--only', '--out']
+  CLI 参数集 IMPL§3.12=['--attribution-timeout', '--bench', '--input', '--num-proc', '--only', '--out']
+
+== D 不变式对齐 DESIGN §8 ↔ IMPLEMENTATION §7 ==
+  DESIGN I-N 14 条 / IMPLEMENTATION I-N 14 条
+  I-6 DESIGN 措辞：交付集独立复核命中数必须为 0，且复核实现必须同时满足四条：独立模块 `lib/recheck.py`、不 import `data_juicer` / `datasets` / `pipeline.lib.dj`、算法不同（后缀数组 vs DJ n-gram 计数）、交付前由 `assert_re
+  I-6 IMPL  验证：`assert_recheck_independence()`（禁 import `data_juicer` / `datasets` / `pipeline.lib.dj` · 归一化自写 · 后缀数组实现存在）+ **n-gram 集合交叉验证**（DJ 索引 vs recheck 索引在 fi
+  I-8 DESIGN 措辞：exec 验证器必须限时 10 s、限定独立 cwd、最小 env、socket 守卫；**不得声称内存或 CPU 硬限**。★ **v1.2 补（回写 IMPLEMENTATION §7）**：socket 守卫只在 Python 层替换 `socket.socket` / `socket.cre
+  I-8 IMPL  验证：参数断言（timeout=10 s · 独立空 cwd · 最小 env）+ **socket 守卫单测**（子进程内 `create_connection` 必抛 `RuntimeError`）+ 超时样本 fixture；★ 判据 = 该单测绿 + §3.7 已知绕过清单（子进程再起 Pytho
+
+== E 错误处理对齐 DESIGN §7 ↔ IMPLEMENTATION §6 ==
+  DESIGN §7 表头 5 列：['场景', '处理', '退出码', '用户可见', '`error_code`（v1.2 新增）']
+  IMPL  §6 表头 4 列：['场景（DESIGN §7）', '实施位置', '退出码', '`error_code`（v1.1 新增）']
+  DESIGN 场景 15 行 / IMPL 场景 15 行
+  配对成功 15 对（最低重合度 0.83）
+
+== F 验收覆盖 IMPLEMENTATION §8.1/§10/§6/§7 ↔ CHECKLIST §2/§5/§4 ==
+  §8.1 模块行 13 条：['clean', 'contract', 'decontam', 'dedup', 'deliver', 'lib/dj', 'lib/recheck', 'lib/safe_math', 'normalize', 'pipeline/cli', 'verify_exec', 'verify_math', '集成用例 A-F']
+  §10 出现的测试文件 13 个：['test_clean.py', 'test_cli.py', 'test_contract.py', 'test_decontam.py', 'test_dedup.py', 'test_deliver.py', 'test_dj.py', 'test_integration.py', 'test_normalize.py', 'test_recheck.py', 'test_safe_math.py', 'test_verify_exec.py', 'test_verify_math.py']
+  §8.1 引用的测试文件 13 个：['test_clean.py', 'test_cli.py', 'test_contract.py', 'test_decontam.py', 'test_dedup.py', 'test_deliver.py', 'test_dj.py', 'test_integration.py', 'test_normalize.py', 'test_recheck.py', 'test_safe_math.py', 'test_verify_exec.py', 'test_verify_math.py']
+  §3.0 模块 13 个 → 归一后 ['clean', 'contract', 'decontam', 'dedup', 'deliver', 'lib/dj', 'lib/recheck', 'lib/safe_math', 'normalize', 'pipeline/cli', 'verify_exec', 'verify_math', '集成用例 A-F']
+  CHECKLIST §2 小节 13 个：['normalize（`pipeline/stages/normalize.py`）', 'contract（`pipeline/stages/contract.py`）', 'clean（`pipeline/stages/clean.py`）', 'dedup（`pipeline/stages/dedup.py`）', 'decontam（`pipeline/stages/decontam.py`）', 'verify_math（`pipeline/stages/verify_math.py`）', 'verify_exec（`pipeline/stages/verify_exec.py`）', 'deliver（`pipeline/stages/deliver.py`）', 'lib/dj（`pipeline/lib/dj.py`）', 'lib/recheck（`pipeline/lib/recheck.py`）', 'lib/safe_math（`pipeline/lib/safe_math.py`）', 'pipeline/cli（`pipeline/cli.py`）', '集成用例 A-F（`tests/test_integration.py`）']
+  CHECKLIST §2 引用测试文件 13 个：['test_clean.py', 'test_cli.py', 'test_contract.py', 'test_decontam.py', 'test_dedup.py', 'test_deliver.py', 'test_dj.py', 'test_integration.py', 'test_normalize.py', 'test_recheck.py', 'test_safe_math.py', 'test_verify_exec.py', 'test_verify_math.py']
+  错误处理行数 IMPL§6=15 / CHECKLIST§5=15
+  不变式行数 IMPL§7=14 / CHECKLIST§4=14
+  §8.2 用例：['A', 'B', 'C', 'D', 'E', 'F']
+  CHECKLIST §2.13 覆盖用例：['A', 'B', 'C', 'D', 'E', 'F']
+
+== G 未决项承继 U-N ==
+  RESEARCH: 10 个 → ['U-1', 'U-2', 'U-3', 'U-4', 'U-5', 'U-6', 'U-7', 'U-8', 'U-9', 'U-10']
+  DESIGN: 15 个 → ['U-1', 'U-2', 'U-3', 'U-4', 'U-5', 'U-6', 'U-7', 'U-8', 'U-9', 'U-10', 'U-11', 'U-12', 'U-13', 'U-14', 'U-15']
+  IMPLEMENTATION: 15 个 → ['U-1', 'U-2', 'U-3', 'U-7', 'U-10', 'U-13', 'U-15', 'U-16', 'U-17', 'U-18', 'U-19', 'U-20', 'U-21', 'U-22', 'U-23']
+  CHECKLIST: 5 个 → ['U-1', 'U-6', 'U-10', 'U-11', 'U-15']
+  DESIGN 新增（RESEARCH 无）：['U-11', 'U-12', 'U-13', 'U-14', 'U-15']
+  RESEARCH §6.4 登记 10 条 / DESIGN §11 登记 15 条
+  ~ U-1 措辞已演进：RESEARCH=py-data-juicer 1.6.4 能否在本仓 venv 装成且两探针全绿 || DESIGN=py-data-juicer 1.6.4 能在本仓 venv 装成且探针全绿
+  ~ U-3 措辞已演进：RESEARCH=`pii_findings` 可计算，且 fixture 中 PII 样本被拦或脱敏留痕 || DESIGN=`pii_findings` 可计算，且 PII 样本被拦或脱敏留痕
+  ~ U-4 措辞已演进：RESEARCH=G1 九项逐项可判（人工抽样 / dataset card / DVC 指针 / shard） || DESIGN=G1 ⑧⑨（dataset card / DVC 指针）可判
+  ~ U-6 措辞已演进：RESEARCH=>11 成员 MinHash 簇的 `dup_pairs` 仍覆盖全部 dropped || DESIGN=>24 成员 MinHash 簇的 `dup_pairs` 仍覆盖全部 dropped
+
+== H 派生需求登记 IMPLEMENTATION §12 ==
+  表头：['ID', '派生需求', '源码依据', '处置', '回 DESIGN？']
+  DR 行数：9
+  回 DESIGN=已回 DESIGN：['DR-1', 'DR-2', 'DR-3', 'DR-8']
+  回 DESIGN=否：['DR-4', 'DR-5', 'DR-6', 'DR-7', 'DR-9']
+  DR-1 回 DESIGN 落点关键词 ['E_DECONTAM_INDEX_EMPTY', 'canary'] → DESIGN 命中 ['E_DECONTAM_INDEX_EMPTY', 'canary']
+  DR-2 回 DESIGN 落点关键词 ['口径对齐', '归一化'] → DESIGN 命中 ['口径对齐', '归一化']
+  DR-3 回 DESIGN 落点关键词 ['strip_internal_columns', '剥离'] → DESIGN 命中 ['strip_internal_columns', '剥离']
+  DR-8 回 DESIGN 落点关键词 ['project_text', 'projection', '投影'] → DESIGN 命中 ['project_text', 'projection', '投影']
+
+== I 术语重数（复核 CHECKLIST §1.4）==
+  归因: RESEARCH=44 DESIGN=45 IMPLEMENTATION=24
+  投影: RESEARCH=1 DESIGN=9 IMPLEMENTATION=16
+  交付集: RESEARCH=0 DESIGN=15 IMPLEMENTATION=5
+  not-run: RESEARCH=0 DESIGN=7 IMPLEMENTATION=1
+  not-computable: RESEARCH=0 DESIGN=7 IMPLEMENTATION=1
+  not-computed: RESEARCH=0 DESIGN=8 IMPLEMENTATION=2
+
+== J 双向引用 ==
+  RESEARCH: 相对链接 6 条，解析失败 0 条 
+  DESIGN: 相对链接 7 条，解析失败 0 条 
+  IMPLEMENTATION: 相对链接 21 条，解析失败 0 条 
+  CHECKLIST: 相对链接 3 条，解析失败 0 条 
+  RESEARCH 提及他文档行数：['DESIGN=3', 'IMPLEMENTATION=0', 'CHECKLIST=1']
+  DESIGN 提及他文档行数：['RESEARCH=1', 'IMPLEMENTATION=0', 'CHECKLIST=1']
+  IMPLEMENTATION 提及他文档行数：['RESEARCH=1', 'DESIGN=3', 'CHECKLIST=1']
+  CHECKLIST 提及他文档行数：['RESEARCH=6', 'DESIGN=10', 'IMPLEMENTATION=10']
+
+== K 断言延续 ==
+  RESEARCH B 类 ID 0 个 / H 类条目 0 个 / 【A】标记 0 处 / 断言统计表 无
+  → 判定：RESEARCH 无断言分级 ID 体系，「断言延续」一项在本批 N/A；
+    等价承继载体 = RESEARCH §6.4 U-1~U-10 → DESIGN §11（见 G 段读数）
+  RESEARCH 证据等级标记出现次数：{'T1': 11, 'T2': 1, 'T3': 1, 'E1': 20, 'E2': 3, 'E3': 7, 'E4': 1, 'E5': 0}
+
+== 汇总 ==
+  机械发现 0 项：

@@ -82,8 +82,42 @@ SYSTEM_DESIGN = """你是一名严格的架构评审人，任务是**对抗性�
 ★ 涉及具体硬件数值时**不要凭印象给规格**——不确定就写"需实测"，作者会自行核验。"""
 
 
+SYSTEM_IMPLEMENT = """你是一名严格的实施评审人，任务是**对抗性审查**一份按「Spec 驱动开发规范」产出的**实施文档**。
+你的基座与文档作者**不同家族**，这正是本次审查的价值来源——请刻意质疑作者可能共享的盲区。
+
+审查维度（逐条过，不要客气；本档的维度集 = 实施阶段幻觉抑制清单，与 design 档不重叠）：
+1. **依赖版本真实存在**：每个声明的版本是否有**可复现命令 + 读数时点 + 回显**？有没有把「索引 LATEST」
+   与「已安装版本」混为一谈？有没有用「E1」标签代替可复现证据？
+2. **stdlib / 第三方 API 下限**：有没有用到目标 Python 版本里不存在、或更晚才引入的 API？
+   `Requires-Python` 推出的下限是否成立？
+3. **所有 API 签名可实现**：签名、必填项、产物、回退点是否齐备？有没有依赖上游**并不存在的能力**、
+   私有属性、或跨模块 monkey-patch 的生效假设？
+4. **无虚构的库或函数**：每个被引用的外部符号是否绑了可解析锚点（文件 + 行号 / 章节）？
+5. **兼容性声明已验证**（含 stdlib）：兼容/不兼容的判断是否有读数支撑？
+6. **低效操作已排除**：复杂度声明是否成立？有没有逐行重算、O(n²) 查重、全量重扫之类的实现路径？
+7. **外部复用七条**（逐条判）：
+   (1) 外部锚点可解析；(2) 依赖版本真实存在（贴命令 + 日期）；(3) ≥3 条外部引用已建引用表；
+   (4) 每个 Build 决策有「为何不用成熟方案」+ 承认的代价（**空否决 = 不成立**）；
+   (5) 许可证兼容（含传递依赖）；(6) 算法声明与上游源码一致（**T1 源码级，不接受博客**）；
+   (7) 上游测试 / golden vector、回退点、升级路径。
+8. **预填结论**：有没有把「待执行 / 计划值 / 未来测试」写成已验证？红→绿记录是否被预填？
+9. **失败可区分**：同类失败（如多个不同原因共用一个退出码）在用户可见信息上是否可区分？不变式是否可判？
+
+输出格式（严格遵守，每条一段）：
+### 发现 N
+- 位置：<章节号或引用原文片段>
+- 级别：P1（阻断）/ P2（应修）/ P3（提示）
+- 问题：<具体说在哪或弱在哪>
+- 依据：<你凭什么这么说>
+
+最后给一段「总评」：这份实施文档**最可能在 Step 9 编码阶段崩掉的一处**是什么。
+★ 只标记问题，**不要改写文档**（审查者单向权限）。某维度无问题就写"该维度未发现"，不要编造。
+★ 涉及具体数值时**不要凭印象给规格**——不确定就写"需实测"，作者会自行核验。"""
+
+
 def _system_for(mode: str) -> str:
-    return {"design": SYSTEM_DESIGN, "consult": SYSTEM_CONSULT}.get(mode, SYSTEM)
+    return {"design": SYSTEM_DESIGN, "consult": SYSTEM_CONSULT,
+            "implement": SYSTEM_IMPLEMENT}.get(mode, SYSTEM)
 
 
 SYSTEM_CONSULT = """你是一名资深系统架构师，任务有两半，**都必须做完整**：
@@ -135,8 +169,9 @@ def read_key(path: str) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(prog="sft_review")
     ap.add_argument("--target", required=True)
-    ap.add_argument("--mode", choices=("research", "design", "consult"), default="research",
-                    help="被审文档类型（决定审查维度集；consult = 审查 + 要求细化方案）")
+    ap.add_argument("--mode", choices=("research", "design", "implement", "consult"), default="research",
+                    help="被审文档类型（决定审查维度集；implement = 实施档幻觉抑制九维；"
+                         "consult = 审查 + 要求细化方案）")
     ap.add_argument("--context", action="append", default=[],
                     help="附加上下文文件（只作背景，非被审对象；可多次）")
     ap.add_argument("--out", help="审查结果落盘路径（默认打印）")
@@ -145,6 +180,8 @@ def main() -> int:
     ap.add_argument("--key-file", default=os.environ.get("OR_KEY_FILE", DEFAULT_KEY_FILE))
     ap.add_argument("--max-tokens", type=int, default=4000)
     ap.add_argument("--timeout", type=int, default=300)
+    ap.add_argument("--extra", default="",
+                    help="本轮附加审查约束（追加到 user 尾部；用于治「虚构代码引文」类复发）")
     a = ap.parse_args()
 
     doc = (ROOT / a.target).read_text(encoding="utf-8")
@@ -161,6 +198,8 @@ def main() -> int:
     tail = ("请完成两半：先按【甲】逐条给审查发现，再按【乙】给出**可抄进文档**的细化方案"
             "（具体配置 / 能失败的验证命令 / 补候选 / 必要时改排序）。"
             if a.mode == "consult" else "请按审查维度逐条给出发现。")
+    if a.extra:
+        tail += f"\n★ 本轮附加约束：{a.extra}"
     user = (f"被审文档路径：{a.target}\n\n"
             f"以下是文档全文（{len(doc)} 字符）：\n\n---\n{doc}\n---\n"
             f"{ctx_txt}\n{tail}")

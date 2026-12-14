@@ -39,6 +39,7 @@ D:\SFT\
     ├── a1-smoke-test/     P-008 A-1 冒烟测试设计
     ├── domain-sft-pipeline/ P-010 数理/编程全流程方案分析
     ├── runner-upgrade/    P-004 runner 升级与 decision 写入器
+    ├── data-layer/        P-014 数据层最小闭环（规范化→契约→去重→去污染→验证器→交付）
     └── templates/         四文档模板（副本）
 ├── tests/
 └── tools/spec_runner/sessions/   Spec_Runner 事件流（runner 本体在 F:\Spec_Runner）
@@ -66,12 +67,19 @@ D:\SFT\
 | [a1-smoke-test](./spec/a1-smoke-test/) | v1.1 | draft | P-008 A-1 冒烟测试（六闸门 G0-G5），P-009 补审后 v1.1 |
 | [domain-sft-pipeline](./spec/domain-sft-pipeline/) | v1.1 | draft | P-010 分析 v1.1 + P-012 七段定形 DESIGN v1.1（均经 RULE-5） |
 | [degradation-gate](./spec/degradation-gate/) | v1.0 | draft | P-011 降级传播门禁（ADR-0002 + 检查器决策链） |
+| [data-layer-IMPLEMENTATION](./spec/data-layer/IMPLEMENTATION.md) | v1.5 | draft | P-014 数据层实施文档 v1.5（13 模块 + §11 外部复用五节 + DR-1~DR-9；两轮 RULE-5 已落实，第三轮收口 RULE-5 的 4 成立/11 部分/4 不成立已裁决并回写；v1.5 = 收口第三轮回写） |
+| [data-layer-CHECKLIST](./spec/data-layer/CHECKLIST.md) | v1.3 | accepting | P-014 数据层验收清单 v1.3（147 项：§10.1 = 147/147/0/0；§10.2 有条件通过；DoR / DoD 按权威源补列；机械重数由 `tools/probes/p014_checklist_counts.py` 核验） |
+| [data-layer](./spec/data-layer/) | v1.3 | draft | P-014 数据层最小闭环 RESEARCH v1.3 + DESIGN v1.2（均经 RULE-5；RESEARCH v1.3 = Step 10 章节号更正，结论未变；DESIGN v1.2 = Step 8 一致性回写：投影冻结 / `error_code` 列 / 两个新签名；规范化→契约→去重→去污染→验证器→交付） |
 | [distributed-sft](./spec/distributed-sft/) | v1.3 | draft | P-002 调研 v1.3 + P-006 L0 设计 v1.3（均经 RULE-5 修订） |
 | [p002-research.adjudication](./docs/reviews/p002-research.adjudication.md) | v1.0 | in-review | P-005 RULE-5 异构审查判定（5 成立/3 部分/2 不成立） |
 | [p006-design.adjudication](./docs/reviews/p006-design.adjudication.md) | v1.0 | in-review | P-006 DESIGN 的 RULE-5 独立 pass 判定（6 成立/2 部分/0 不成立） |
 | [p008-smoke.adjudication](./docs/reviews/p008-smoke.adjudication.md) | v1.0 | in-review | P-009 A-1 冒烟设计的 RULE-5 补审判定（8 成立/2 部分/0 不成立） |
 | [p010-pipeline.adjudication](./docs/reviews/p010-pipeline.adjudication.md) | v1.0 | in-review | P-010 全流程分析的 RULE-5 主动 pass 判定（8 成立/0 驳回） |
 | [p012-pipeline-design.adjudication](./docs/reviews/p012-pipeline-design.adjudication.md) | v1.0 | in-review | P-012 七段设计的 RULE-5 独立 pass 判定（9 成立/1 部分/0 驳回） |
+| [p014-research.adjudication](./docs/reviews/p014-research.adjudication.md) | v1.0 | in-review | P-014 数据层 RESEARCH 的 RULE-5 独立 pass 判定（9 成立/1 部分/0 不成立） |
+| [p014-design.adjudication](./docs/reviews/p014-design.adjudication.md) | v1.0 | in-review | P-014 数据层 DESIGN 的 RULE-5 独立 pass 判定（13 成立/3 部分/0 不成立） |
+| [p014-implementation.adjudication](./docs/reviews/p014-implementation.adjudication.md) | v1.0 | in-review | P-014 数据层 IMPLEMENTATION 的 RULE-5 独立 pass 判定（15 成立/1 部分/0 不成立） |
+| [p014-implementation.adjudication2](./docs/reviews/p014-implementation.adjudication2.md) | v1.0 | in-review | P-014 数据层 IMPLEMENTATION 的第二轮 RULE-5 判定（`--mode implement`，9 成立/5 部分/2 不成立） |
 | [PROGRESS](./docs/PROGRESS.md) | v1.0 | active | 待办台账 |
 | [M7](./docs/M7_EVIDENCE_LOG.md) | v1.0 | active | 证据账本 |
 | [discoveries](./docs/discoveries/README.md) | v1.0 | active | 发现日志（DIS-100 起） |
@@ -92,13 +100,13 @@ D:\SFT\
     {"id": "PT-6B", "regex": "架构决策记录（([一二三四五六七八九十\\d]+)份", "truth": "fs.adr_files", "scope": ["CODE_WIKI.md"]}
   ],
   "declared": {
-    "spec_feature_dirs": 7,
+    "spec_feature_dirs": 8,
     "adr_files": 2,
-    "dev_logs": 4,
+    "dev_logs": 5,
     "scripts": 10,
     "templates": 6,
     "hooks": 5,
-    "progress_tasks": 12
+    "progress_tasks": 13
   },
   "view_layer_samples": [],
   "doc_registry": [
@@ -112,7 +120,14 @@ D:\SFT\
     {"label": "p006-design.adjudication", "path": "docs/reviews/p006-design.adjudication.md"},
     {"label": "p008-smoke.adjudication", "path": "docs/reviews/p008-smoke.adjudication.md"},
     {"label": "p010-pipeline.adjudication", "path": "docs/reviews/p010-pipeline.adjudication.md"},
-    {"label": "p012-pipeline-design.adjudication", "path": "docs/reviews/p012-pipeline-design.adjudication.md"}
+    {"label": "p012-pipeline-design.adjudication", "path": "docs/reviews/p012-pipeline-design.adjudication.md"},
+    {"label": "data-layer", "path": "spec/data-layer/RESEARCH.md"},
+    {"label": "p014-research.adjudication", "path": "docs/reviews/p014-research.adjudication.md"},
+    {"label": "p014-design.adjudication", "path": "docs/reviews/p014-design.adjudication.md"},
+    {"label": "data-layer-IMPLEMENTATION", "path": "spec/data-layer/IMPLEMENTATION.md"},
+    {"label": "data-layer-CHECKLIST", "path": "spec/data-layer/CHECKLIST.md"},
+    {"label": "p014-implementation.adjudication", "path": "docs/reviews/p014-implementation.adjudication.md"},
+{"label": "p014-implementation.adjudication2", "path": "docs/reviews/p014-implementation.adjudication2.md"}
   ]
 }
 ```

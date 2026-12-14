@@ -1,0 +1,34 @@
+## CHECKLIST §3 签名一致性核验
+DESIGN: spec/data-layer/DESIGN.md（§4.1-§4.5）
+IMPLEMENTATION: spec/data-layer/IMPLEMENTATION.md（§3.1 声明名）
+阶段模块数 = 8（run_stage 实际定义数 = 8）
+
+| 落点 | 函数 | DESIGN 出处 | DESIGN 参数原文 | DESIGN 三元组 | 实际三元组 | 判定 |
+|---|---|---|---|---|---|---|
+| §4.1 / stages.normalize | `run_stage` | DESIGN.md:170 | `rows: list[dict], cfg: "StageConfig"` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | 一致 |
+| §4.1 / stages.contract | `run_stage` | DESIGN.md:170 | `rows: list[dict], cfg: "StageConfig"` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | 一致 |
+| §4.1 / stages.clean | `run_stage` | DESIGN.md:170 | `rows: list[dict], cfg: "StageConfig"` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | 一致 |
+| §4.1 / stages.dedup | `run_stage` | DESIGN.md:170 | `rows: list[dict], cfg: "StageConfig"` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | 一致 |
+| §4.1 / stages.decontam | `run_stage` | DESIGN.md:170 | `rows: list[dict], cfg: "StageConfig"` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | 一致 |
+| §4.1 / stages.verify_math | `run_stage` | DESIGN.md:170 | `rows: list[dict], cfg: "StageConfig"` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | 一致 |
+| §4.1 / stages.verify_exec | `run_stage` | DESIGN.md:170 | `rows: list[dict], cfg: "StageConfig"` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | 一致 |
+| §4.1 / stages.deliver | `run_stage` | DESIGN.md:170 | `rows: list[dict], cfg: "StageConfig"` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | `[('rows', 'positional', False), ('cfg', 'positional', False)]` | 一致 |
+| DESIGN §4 / pipeline.lib.dj | `install_shims` | DESIGN.md:185 | `` | `[]` | `[]` | 一致 |
+| DESIGN §4 / pipeline.lib.dj | `assert_shims_installed` | DESIGN.md:193 | `` | `[]` | `[]` | 一致 |
+| DESIGN §4 / pipeline.lib.dj | `explicit_num_proc` | DESIGN.md:196 | `n: int = 1` | `[('n', 'positional', True)]` | `[('n', 'positional', True)]` | 一致 |
+| DESIGN §4 / pipeline.lib.dj | `make_op` | DESIGN.md:203 | `factory, **kwargs` | `[('factory', 'positional', False), ('kwargs', 'var-keyword', False)]` | `[('factory', 'positional', False), ('kwargs', 'var-keyword', False)]` | 一致 |
+| DESIGN §4 / pipeline.lib.dj | `to_dataset` | DESIGN.md:206 | `rows: list[dict], text_key: str` | `[('rows', 'positional', False), ('text_key', 'positional', False)]` | `[('rows', 'positional', False), ('text_key', 'positional', False)]` | 一致 |
+| DESIGN §4 / pipeline.lib.dj | `from_dataset` | DESIGN.md:207 | `ds: "Dataset"` | `[('ds', 'positional', False)]` | `[('ds', 'positional', False)]` | 一致 |
+| DESIGN §4 / pipeline.lib.dj | `assert_no_internal_columns` | DESIGN.md:209 | `rows: list[dict]` | `[('rows', 'positional', False)]` | `[('rows', 'positional', False)]` | 一致 |
+| DESIGN §4 / pipeline.lib.dj | `strip_internal_columns` | DESIGN.md:212 | `ds: "Dataset"` | `[('ds', 'positional', False)]` | `[('ds', 'positional', False)]` | 一致 |
+| DESIGN §4 / pipeline.lib.dj | `project_text` | DESIGN.md:219 | `record: dict` | `[('record', 'positional', False)]` | `[('record', 'positional', False)]` | 一致 |
+| DESIGN §4 / pipeline.lib.safe_math | `safe_parse` | DESIGN.md:238 | `expr: str` | `[('expr', 'positional', False)]` | `[('expr', 'positional', False)]` | 一致 |
+| DESIGN §4 / pipeline.lib.safe_math | `is_equivalent` | DESIGN.md:257 | `a: str, b: str, *, numeric_tol: float = 1e-9` | `[('a', 'positional', False), ('b', 'positional', False), ('numeric_tol', 'keyword-only', True)]` | `[('a', 'positional', False), ('b', 'positional', False), ('numeric_tol', 'keyword-only', True)]` | 一致 |
+| DESIGN §4 / pipeline.cli | `main` | DESIGN.md:270 | `argv: list[str] | None = None` | `[('argv', 'positional', True)]` | `[('argv', 'positional', True)]` | 一致 |
+| DESIGN §4 / pipeline.lib.recheck | `contamination_hits` | DESIGN.md:285 | `rows: list[dict], bench_path: str, *, ngram_size: int = 13` | `[('rows', 'positional', False), ('bench_path', 'positional', False), ('ngram_size', 'keyword-only', True)]` | `[('rows', 'positional', False), ('bench_path', 'positional', False), ('ngram_size', 'keyword-only', True)]` | 一致 |
+| DESIGN §4 / pipeline.lib.recheck | `assert_recheck_independence` | DESIGN.md:288 | `` | `[]` | `[]` | 一致 |
+| IMPLEMENTATION §3.1 | 声明函数名 | IMPLEMENTATION.md:142 | `def run_stage(...)` | `run_stage` | `run_stage` | 一致 |
+
+不一致项 = 0
+
+判定：PASS

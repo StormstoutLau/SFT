@@ -1,0 +1,590 @@
+==============================================================================
+## RED 步骤1 tests/test_deliver.py -k (I-4 构造期校验)
+utc: 2026-12-11T03:31:48Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_deliver.py -q
+exit: 2
+output_lines: 18（摘录末 18 行）
+------------------------------------------------------------------------------
+
+=================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_deliver.py ____________________
+ImportError while importing test module 'D:\SFT\tests\test_deliver.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_deliver.py:13: in <module>
+    from pipeline.models import (
+pipeline\__init__.py:2: in <module>
+    from pipeline.models import STAGE_ORDER
+E   ModuleNotFoundError: No module named 'pipeline.models'
+=========================== short test summary info ===========================
+ERROR tests/test_deliver.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.13s
+
+==============================================================================
+## GREEN 步骤1 tests/test_deliver.py (I-4 构造期校验)
+utc: 2026-12-11T03:32:00Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_deliver.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+........                                                                 [100%]
+8 passed in 0.02s
+
+==============================================================================
+## RED 步骤2 tests/test_dj.py
+utc: 2026-12-11T03:32:34Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_dj.py -q
+exit: 2
+output_lines: 16（摘录末 16 行）
+------------------------------------------------------------------------------
+
+=================================== ERRORS ====================================
+______________________ ERROR collecting tests/test_dj.py ______________________
+ImportError while importing test module 'D:\SFT\tests\test_dj.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_dj.py:15: in <module>
+    from pipeline.lib import dj
+E   ModuleNotFoundError: No module named 'pipeline.lib'
+=========================== short test summary info ===========================
+ERROR tests/test_dj.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.10s
+
+==============================================================================
+## GREEN 步骤2 tests/test_dj.py
+utc: 2026-12-11T03:33:12Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_dj.py -q
+exit: 2
+output_lines: 27（摘录末 27 行）
+------------------------------------------------------------------------------
+
+=================================== ERRORS ====================================
+______________________ ERROR collecting tests/test_dj.py ______________________
+ImportError while importing test module 'D:\SFT\tests\test_dj.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_dj.py:15: in <module>
+    from pipeline.lib import dj
+pipeline\lib\dj.py:92: in <module>
+    install_shims()  # ģ�鶥���һ���£����������κ� data_juicer import
+    ^^^^^^^^^^^^^^^
+pipeline\lib\dj.py:78: in install_shims
+    _guard_lazy_loader()
+pipeline\lib\dj.py:44: in _guard_lazy_loader
+    lazy_loader = importlib.import_module("lazy_loader")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'lazy_loader'
+=========================== short test summary info ===========================
+ERROR tests/test_dj.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.10s
+
+==============================================================================
+## GREEN 步骤2 tests/test_dj.py (重试 lazy_loader 路径)
+utc: 2026-12-11T03:33:20Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_dj.py -q
+exit: 1
+output_lines: 62（摘录末 60 行）
+------------------------------------------------------------------------------
+___________________ test_internal_columns_strip_and_assert ____________________
+
+    def test_internal_columns_strip_and_assert():
+        rows = [{"id": "a", "text": "x"}, {"id": "b", "text": "y", "__dj__stats__": {"text_len": 9}}]
+        with pytest.raises(AssertionError):
+            dj.assert_no_internal_columns(rows)
+        dj.assert_no_internal_columns([{"id": "a", "text": "x"}])
+    
+>       ds = dj.to_dataset(rows, "text")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_dj.py:138: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+pipeline\lib\dj.py:151: in to_dataset
+    new[text_key] = project_text(new)
+                    ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+record = {'id': 'a', 'text': 'x'}
+
+    def project_text(record: dict) -> str:
+        """ͶӰ���� role-content-newline-v1��DESIGN ��4.2 �Ѷ��ᣩ��"""
+        messages = record.get("messages")
+        if not isinstance(messages, list):
+>           raise ValueError("project_text��messages ����Ϊ list")
+E           ValueError: project_text��messages ����Ϊ list
+
+pipeline\lib\dj.py:131: ValueError
+____________________________ test_static_scan_gate ____________________________
+
+    def test_static_scan_gate():
+        """Ψһ���� import data_juicer ��λ���� lib/dj.py��unittest_utils ȫ�� pipeline/ �����С�"""
+        scanned = 0
+        hits: list[str] = []
+        for rel in ("pipeline/stages", "pipeline/lib/recheck.py"):
+            p = ROOT / rel
+            files = [p] if p.is_file() else sorted(p.rglob("*.py")) if p.is_dir() else []
+            for f in files:
+                scanned += 1
+                if "data_juicer" in f.read_text(encoding="utf-8"):
+                    hits.append(f.relative_to(ROOT).as_posix())
+        assert hits == [], f"stages/ �� lib/recheck.py ���ó��� data_juicer��{hits}"
+    
+        pipeline_hits = [
+            f.relative_to(ROOT).as_posix()
+            for f in (ROOT / "pipeline").rglob("*.py")
+            if "unittest_utils" in f.read_text(encoding="utf-8")
+        ]
+>       assert pipeline_hits == [], f"pipeline/ ���ó��� unittest_utils��{pipeline_hits}"
+E       AssertionError: pipeline/ ���ó��� unittest_utils��['pipeline/lib/dj.py']
+E       assert ['pipeline/lib/dj.py'] == []
+E         
+E         Left contains one more item: 'pipeline/lib/dj.py'
+E         Use -v to get more diff
+
+tests\test_dj.py:162: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_dj.py::test_internal_columns_strip_and_assert - ValueError:...
+FAILED tests/test_dj.py::test_static_scan_gate - AssertionError: pipeline/ ��...
+2 failed, 8 passed in 1.67s
+
+==============================================================================
+## GREEN 步骤2 tests/test_dj.py (修正后)
+utc: 2026-12-11T03:33:35Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_dj.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+..........                                                               [100%]
+10 passed in 1.56s
+
+==============================================================================
+## RED 步骤3 tests/test_safe_math.py
+utc: 2026-12-11T03:34:05Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_safe_math.py -q
+exit: 2
+output_lines: 16（摘录末 16 行）
+------------------------------------------------------------------------------
+
+=================================== ERRORS ====================================
+__________________ ERROR collecting tests/test_safe_math.py ___________________
+ImportError while importing test module 'D:\SFT\tests\test_safe_math.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_safe_math.py:14: in <module>
+    from pipeline.lib import safe_math
+E   ImportError: cannot import name 'safe_math' from 'pipeline.lib' (D:\SFT\pipeline\lib\__init__.py)
+=========================== short test summary info ===========================
+ERROR tests/test_safe_math.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.68s
+
+==============================================================================
+## GREEN 步骤3 tests/test_safe_math.py
+utc: 2026-12-11T03:36:54Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_safe_math.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+.........                                                                [100%]
+9 passed in 0.43s
+
+==============================================================================
+## RED 步骤3 tests/test_recheck.py
+utc: 2026-12-11T03:41:55Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_recheck.py -q
+exit: 2
+output_lines: 16（摘录末 16 行）
+------------------------------------------------------------------------------
+
+=================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_recheck.py ____________________
+ImportError while importing test module 'D:\SFT\tests\test_recheck.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_recheck.py:14: in <module>
+    from pipeline.lib import dj, recheck
+E   ImportError: cannot import name 'recheck' from 'pipeline.lib' (D:\SFT\pipeline\lib\__init__.py)
+=========================== short test summary info ===========================
+ERROR tests/test_recheck.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 2.07s
+
+==============================================================================
+## GREEN 步骤3 tests/test_recheck.py
+utc: 2026-12-11T03:42:28Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_recheck.py -q
+exit: 1
+output_lines: 24（摘录末 24 行）
+------------------------------------------------------------------------------
+..F..........                                                            [100%]
+================================== FAILURES ===================================
+_____________________ test_normalize_five_items_alignment _____________________
+
+bench = WindowsPath('C:/Users/Peng/AppData/Local/Temp/pytest-of-Peng/pytest-0/test_normalize_five_items_alig0/bench.jsonl')
+
+    def test_normalize_five_items_alignment(bench: Path):
+        assert recheck.normalize("���£�") == "abc"                      # �� NFKC
+        assert recheck.normalize("ABC") == "abc"                         # �� lowercase
+        assert recheck.normalize("a \t\n b") == "a b"                    # �� �հ��۵�
+        assert recheck.normalize("  x  ") == "x"                         # �� strip
+>       assert recheck.ngrams("abcdefghijklmnop", 13) == [                # �� char tokenization
+            "abcdefghijklm", "bcdefghijklmnop",
+        ]
+E       AssertionError: assert ['abcdefghijk...efghijklmnop'] == ['abcdefghijk...efghijklmnop']
+E         
+E         At index 1 diff: 'bcdefghijklmn' != 'bcdefghijklmnop'
+E         Left contains 2 more items, first extra item: 'cdefghijklmno'
+E         Use -v to get more diff
+
+tests\test_recheck.py:81: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_recheck.py::test_normalize_five_items_alignment - Assertion...
+1 failed, 12 passed in 2.44s
+
+==============================================================================
+## GREEN 步骤3 tests/test_recheck.py 修正期望值后
+utc: 2026-12-11T03:42:37Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_recheck.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+.............                                                            [100%]
+13 passed in 2.31s
+
+==============================================================================
+## RED 步骤4 tests/test_normalize.py tests/test_contract.py
+utc: 2026-12-11T03:47:42Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_normalize.py tests/test_contract.py -q
+exit: 2
+output_lines: 27（摘录末 27 行）
+------------------------------------------------------------------------------
+
+=================================== ERRORS ====================================
+__________________ ERROR collecting tests/test_normalize.py ___________________
+ImportError while importing test module 'D:\SFT\tests\test_normalize.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_normalize.py:11: in <module>
+    from pipeline.stages import normalize
+E   ModuleNotFoundError: No module named 'pipeline.stages'
+___________________ ERROR collecting tests/test_contract.py ___________________
+ImportError while importing test module 'D:\SFT\tests\test_contract.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_contract.py:14: in <module>
+    from pipeline.models import EVIDENCE_MAX_BYTES, ContractIndexError, StageConfig
+E   ImportError: cannot import name 'ContractIndexError' from 'pipeline.models' (D:\SFT\pipeline\models.py)
+=========================== short test summary info ===========================
+ERROR tests/test_normalize.py
+ERROR tests/test_contract.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!
+2 errors in 0.60s
+
+==============================================================================
+## GREEN 步骤4 tests/test_normalize.py tests/test_contract.py
+utc: 2026-12-11T03:48:16Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_normalize.py tests/test_contract.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+..................                                                       [100%]
+18 passed in 0.85s
+
+==============================================================================
+## RED 步骤5 tests/test_clean.py tests/test_dedup.py tests/test_decontam.py
+utc: 2026-12-11T03:53:04Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_clean.py tests/test_dedup.py tests/test_decontam.py -q
+exit: 2
+output_lines: 38（摘录末 38 行）
+------------------------------------------------------------------------------
+
+=================================== ERRORS ====================================
+____________________ ERROR collecting tests/test_clean.py _____________________
+ImportError while importing test module 'D:\SFT\tests\test_clean.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_clean.py:10: in <module>
+    from pipeline.stages import clean
+E   ImportError: cannot import name 'clean' from 'pipeline.stages' (D:\SFT\pipeline\stages\__init__.py)
+____________________ ERROR collecting tests/test_dedup.py _____________________
+ImportError while importing test module 'D:\SFT\tests\test_dedup.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_dedup.py:12: in <module>
+    from pipeline.stages import dedup
+E   ImportError: cannot import name 'dedup' from 'pipeline.stages' (D:\SFT\pipeline\stages\__init__.py)
+___________________ ERROR collecting tests/test_decontam.py ___________________
+ImportError while importing test module 'D:\SFT\tests\test_decontam.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_decontam.py:17: in <module>
+    from pipeline.stages import decontam
+E   ImportError: cannot import name 'decontam' from 'pipeline.stages' (D:\SFT\pipeline\stages\__init__.py)
+=========================== short test summary info ===========================
+ERROR tests/test_clean.py
+ERROR tests/test_dedup.py
+ERROR tests/test_decontam.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 3 errors during collection !!!!!!!!!!!!!!!!!!!
+3 errors in 1.71s
+
+==============================================================================
+## GREEN 步骤5 tests/test_clean.py tests/test_dedup.py tests/test_decontam.py
+utc: 2026-12-11T04:03:21Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_clean.py tests/test_dedup.py tests/test_decontam.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+.....................                                                    [100%]
+21 passed in 179.70s (0:02:59)
+
+==============================================================================
+## GREEN 步骤5 全量回归 tests
+utc: 2026-12-11T04:06:22Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests -q
+exit: 0
+output_lines: 3（摘录末 3 行）
+------------------------------------------------------------------------------
+........................................................................ [ 91%]
+.......                                                                  [100%]
+79 passed in 170.63s (0:02:50)
+
+==============================================================================
+## RED 步骤6 tests/test_verify_math.py tests/test_verify_exec.py
+utc: 2026-12-11T04:09:37Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_verify_math.py tests/test_verify_exec.py -q
+exit: 2
+output_lines: 27（摘录末 27 行）
+------------------------------------------------------------------------------
+
+=================================== ERRORS ====================================
+_________________ ERROR collecting tests/test_verify_math.py __________________
+ImportError while importing test module 'D:\SFT\tests\test_verify_math.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_verify_math.py:13: in <module>
+    from pipeline.stages import verify_math
+E   ImportError: cannot import name 'verify_math' from 'pipeline.stages' (D:\SFT\pipeline\stages\__init__.py)
+_________________ ERROR collecting tests/test_verify_exec.py __________________
+ImportError while importing test module 'D:\SFT\tests\test_verify_exec.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_verify_exec.py:12: in <module>
+    from pipeline.stages import verify_exec
+E   ImportError: cannot import name 'verify_exec' from 'pipeline.stages' (D:\SFT\pipeline\stages\__init__.py)
+=========================== short test summary info ===========================
+ERROR tests/test_verify_math.py
+ERROR tests/test_verify_exec.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!
+2 errors in 0.14s
+
+==============================================================================
+## GREEN 步骤6 tests/test_verify_math.py tests/test_verify_exec.py
+utc: 2026-12-12T04:13:01Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_verify_math.py tests/test_verify_exec.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+............................                                             [100%]
+28 passed in 10.92s
+
+==============================================================================
+## RED 步骤7 tests/test_deliver.py tests/test_cli.py
+utc: 2026-12-12T04:18:54Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_deliver.py tests/test_cli.py -q
+exit: 2
+output_lines: 27（摘录末 27 行）
+------------------------------------------------------------------------------
+
+=================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_deliver.py ____________________
+ImportError while importing test module 'D:\SFT\tests\test_deliver.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_deliver.py:29: in <module>
+    from pipeline.stages import deliver
+E   ImportError: cannot import name 'deliver' from 'pipeline.stages' (D:\SFT\pipeline\stages\__init__.py)
+_____________________ ERROR collecting tests/test_cli.py ______________________
+ImportError while importing test module 'D:\SFT\tests\test_cli.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Users\Peng\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_cli.py:12: in <module>
+    from pipeline import cli, models, stages
+E   ImportError: cannot import name 'cli' from 'pipeline' (D:\SFT\pipeline\__init__.py)
+=========================== short test summary info ===========================
+ERROR tests/test_deliver.py
+ERROR tests/test_cli.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!
+2 errors in 7.54s
+
+==============================================================================
+## GREEN 步骤7 tests/test_deliver.py tests/test_cli.py
+utc: 2026-12-12T04:21:18Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_deliver.py tests/test_cli.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+.........................                                                [100%]
+25 passed in 81.59s (0:01:21)
+
+==============================================================================
+## 步骤8 首跑 tests/test_integration.py（fixtures 已生成）
+utc: 2026-12-12T04:40:06Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_integration.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+........                                                                 [100%]
+8 passed in 209.93s (0:03:29)
+
+==============================================================================
+## 全量回归 13 测试文件（步骤8 后）
+utc: 2026-12-12T04:43:51Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests -q
+exit: 0
+output_lines: 3（摘录末 3 行）
+------------------------------------------------------------------------------
+........................................................................ [ 54%]
+............................................................             [100%]
+132 passed in 483.82s (0:08:03)
+
+==============================================================================
+## Step 10 修订 golden 锚点后复跑 tests/test_safe_math.py tests/test_verify_math.py
+utc: 2026-12-12T04:56:05Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_safe_math.py tests/test_verify_math.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+..........................                                               [100%]
+26 passed in 0.47s
+
+==============================================================================
+## Step 10 补测 CHECKLIST §3.1 空输入 tests/test_normalize.py tests/test_deliver.py
+utc: 2026-12-12T04:59:45Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_normalize.py tests/test_deliver.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+...........................                                              [100%]
+27 passed in 1.81s
+
+==============================================================================
+## Step 10 修 E_DEP_MISSING 映射后 tests/test_dj.py tests/test_cli.py
+utc: 2026-12-12T05:02:49Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_dj.py tests/test_cli.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+.....................                                                    [100%]
+21 passed in 63.92s (0:01:03)
+
+==============================================================================
+## Step 10 补断言 tests/test_deliver.py tests/test_decontam.py
+utc: 2026-12-12T05:04:53Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_deliver.py tests/test_decontam.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+............................                                             [100%]
+28 passed in 75.56s (0:01:15)
+
+==============================================================================
+## Step 10 补断言 tests/test_contract.py tests/test_dedup.py
+utc: 2026-12-12T05:07:45Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_contract.py tests/test_dedup.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+..................                                                       [100%]
+18 passed in 54.14s
+
+==============================================================================
+## Step 10 补断言 verify_exec/verify_math/cli/integration
+utc: 2026-12-12T05:08:51Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_verify_exec.py tests/test_verify_math.py tests/test_cli.py tests/test_integration.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+....................................................                     [100%]
+52 passed in 297.00s (0:04:56)
+
+==============================================================================
+## Step 10 全量回归（补测后）
+utc: 2026-12-12T05:24:33Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests -q
+exit: 0
+output_lines: 4（摘录末 4 行）
+------------------------------------------------------------------------------
+........................................................................ [ 48%]
+........................................................................ [ 97%]
+...                                                                      [100%]
+147 passed in 515.78s (0:08:35)
+
+==============================================================================
+## Step 10 键集断言补强后 deliver 复跑
+utc: 2026-12-12T05:33:27Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests/test_deliver.py -q
+exit: 0
+output_lines: 2（摘录末 2 行）
+------------------------------------------------------------------------------
+..................                                                       [100%]
+18 passed in 1.91s
+
+==============================================================================
+## Step 10 最终全量回归（143 用例，含 2 条「输入行不被原地改」新增用例）
+utc: 2026-12-13T02:57:00Z
+cmd: D:\SFT-env\data-layer\Scripts\python.exe -m pytest tests -q
+exit: 0
+output_lines: 4（摘录末 4 行）
+------------------------------------------------------------------------------
+........................................................................ [ 48%]
+........................................................................ [ 96%]
+.....                                                                    [100%]
+149 passed in 514.69s (0:08:34)
+

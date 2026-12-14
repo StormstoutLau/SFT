@@ -1,0 +1,20 @@
+## sympy golden vector 锚点核验
+fixture: pipeline/data/fixtures/sympy_golden.jsonl
+sympy site-packages: D:\SFT-env\data-layer\Lib\site-packages
+向量总数 = 62；正例 = 30；负例 = 32
+sympy/derived 来源：正例 = 30（门槛 ≥20）；负例 = 20（门槛 ≥10）
+
+| origin | kind | 条数 |
+|---|---|---|
+| derived-float-expected | positive | 6 |
+| derived-unequal | negative | 6 |
+| self-authored | negative | 12 |
+| sympy-parse-error | negative | 14 |
+| sympy-test | positive | 24 |
+
+锚点可解析且行内含表达式 token = 62
+文件不存在 = 0
+行号越界 = 0
+行内无 token = 0
+
+判定：PASS

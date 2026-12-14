@@ -1,0 +1,54 @@
+| 小节 | 验收项 | 命中合计 | 逐命令命中与 node id |
+|---|---|---|---|
+| 2.1 | 不可解析行 reject | 2 | `tests/test_normalize.py -k unparsable` → 2：test_unparsable_row_rejected test_unparsable_snippet_truncated |
+| 2.1 | 缺 `id` reject | 1 | `tests/test_normalize.py -k missing_id` → 1：test_missing_id_rejected |
+| 2.1 | `id` 重复 reject | 1 | `tests/test_normalize.py -k duplicate_id` → 1：test_duplicate_id_keeps_first |
+| 2.1 | BOM 剥离与首尾空白 | 1 | `tests/test_normalize.py -k bom` → 1：test_bom_and_outer_whitespace_stripped_internal_kept |
+| 2.1 | 角色序列校验 | 1 | `tests/test_normalize.py -k bad_role_sequence` → 1：test_bad_role_sequence_three_cases |
+| 2.2 | object 列 + 自定义 Check 生效 | 2 | `tests/test_contract.py -k object_check` → 2：test_object_check_catches_nested_violations test_object_check_import_path |
+| 2.2 | `failure_cases.index` → `ids` 映射 | 2 | `tests/test_contract.py -k ids_map or ids_length` → 2：test_ids_map_uses_original_id test_ids_length_mismatch_fails_closed |
+| 2.2 | 索引越界 | 1 | `tests/test_contract.py -k index_oob` → 1：test_index_oob_raises |
+| 2.3 | 区间双闭边界 | 1 | `tests/test_clean.py -k boundary` → 1：test_boundary_is_double_closed |
+| 2.3 | `text_len` 口径 | 1 | `tests/test_clean.py -k text_len` → 1：test_text_len_is_projection_length |
+| 2.3 | stats 复用与剥离 | 1 | `tests/test_clean.py -k stats_reuse` → 1：test_stats_reuse_then_strip |
+| 2.4 | 精确去重归因 | 2 | `tests/test_dedup.py -k exact_hash or dup_pairs` → 2：test_exact_hash_attribution test_exact_attribution_ignores_dup_pairs |
+| 2.4 | MinHash 簇归因 | 2 | `tests/test_dedup.py -k minhash_cluster or show_num` → 2：test_minhash_cluster_attribution_full_show_num test_minhash_show_num_control_reading |
+| 2.4 | 簇外溢 | 1 | `tests/test_dedup.py -k overflow` → 1：test_cluster_overflow_writes_file |
+| 2.4 | 归因先于剔除 | 1 | `tests/test_dedup.py -k attribution_before_strip` → 1：test_attribution_before_strip |
+| 2.5 | canary fail-closed | 5 | `tests/test_decontam.py -k canary` → 4：test_canary_passes_with_normal_bench test_canary_fails_closed_on_all_short_bench test_canary_fails_closed_on_missing_bench test_canary_ratio_positive_on_normal_bench<br>`tests/test_cli.py -k decontam_index` → 1：test_exit_one_decontam_index_empty |
+| 2.5 | 阈值与 stats 键 | 2 | `tests/test_decontam.py -k threshold` → 2：test_threshold_rejects_contaminated_row test_threshold_stats_key_reuse |
+| 2.5 | 交付前独立复核 | 3 | `tests/test_decontam.py -k recheck` → 2：test_recheck_ngram_mismatch_detected test_recheck_decision_mismatch_detected<br>`tests/test_deliver.py -k contamination_leak` → 1：test_preconditions_contamination_leak_fails_closed |
+| 2.6 | 白名单正反例 | 8 | `tests/test_verify_math.py -k whitelist` → 8：test_whitelist_accepts_allowed_expressions test_whitelist_rejects_non_whitelisted_functions[floor(1.5)] test_whitelist_rejects_non_whitelisted_functions[ceil(1.5)] test_whitelist_rejects_non_whitelisted_functions[round(1.5)] test_whitelist_rejects_non_whitelisted_functions[min(1, 2)] test_whitelist_rejects_non_whitelisted_functions[max(1, 2)] test_whitelist_rejects_non_whitelisted_functions[sum([1, 2])] test_whitelist_expressions_take_symbolic_path |
+| 2.6 | parse-error 点名 | 2 | `tests/test_verify_math.py -k parse_error` → 2：test_parse_error_names_token_and_node_type test_parse_error_on_expected_side |
+| 2.6 | 注入对抗 | 3 | `tests/test_verify_math.py -k injection or sympify` → 3：test_injection_not_executed[open('pwned.txt', 'w').write('x')] test_injection_not_executed[__import__('os').system('echo pwned')] test_static_no_sympify_in_pipeline |
+| 2.7 | 超时 reject | 2 | `tests/test_verify_exec.py -k timeout` → 2：test_timeout_rejects_without_blocking test_timeout_does_not_block_following_rows |
+| 2.7 | 隔离 cwd 与最小 env | 2 | `tests/test_verify_exec.py -k isolation or env_values` → 2：test_isolation_cwd_and_minimal_env test_env_values_and_empty_cwd |
+| 2.7 | socket 守卫 | 3 | `tests/test_verify_exec.py -k socket_guard` → 3：test_socket_guard_blocks_and_parent_unaffected test_socket_guard_runs_before_user_code test_socket_guard_raises_runtime_error |
+| 2.7 | 已知绕过如实登记 | 1 | `tests/test_verify_exec.py -k bypass_doc` → 1：test_bypass_doc_listed |
+| 2.8 | 六条交付前断言 | 4 | `tests/test_deliver.py -k preconditions` → 4：test_preconditions_coverage_fails_closed test_preconditions_duplicate_id_fails_closed test_preconditions_schema_recheck_fails_closed test_preconditions_contamination_leak_fails_closed |
+| 2.8 | manifest 13 键与 sha256 复算 | 1 | `tests/test_deliver.py -k manifest` → 1：test_manifest_fields_and_sha256_recompute |
+| 2.8 | quality-report 9 指标口径 | 2 | `tests/test_deliver.py -k quality_report` → 2：test_quality_report_metrics_and_bases test_quality_report_not_run_when_stage_stats_absent |
+| 2.8 | 内部列断言 | 1 | `tests/test_deliver.py -k internal_cols` → 1：test_internal_cols_blocked_before_write |
+| 2.8 | evidence 上界与外溢 | 2 | `tests/test_deliver.py -k evidence_oversize` → 1：test_evidence_oversize_fails_closed<br>`tests/test_dedup.py -k overflow` → 1：test_cluster_overflow_writes_file |
+| 2.9 | shims 幂等与断言 | 3 | `tests/test_dj.py -k shims` → 3：test_shims_idempotent_and_assert test_shims_order_static_and_runtime test_shims_defensive_rescan |
+| 2.9 | `explicit_num_proc` 取值域 | 2 | `tests/test_dj.py -k num_proc` → 2：test_num_proc_range test_make_op_injects_num_proc |
+| 2.9 | 内部列剔除与剥离 | 1 | `tests/test_dj.py -k internal` → 1：test_internal_columns_strip_and_assert |
+| 2.9 | shims 时序双判据 | 2 | `tests/test_dj.py -k shims_order or defensive_rescan` → 2：test_shims_order_static_and_runtime test_shims_defensive_rescan |
+| 2.9 | 静态扫描门禁 | 1 | `tests/test_dj.py -k static_scan` → 1：test_static_scan_gate |
+| 2.10 | 独立性静态断言 | 2 | `tests/test_recheck.py -k independence` → 2：test_independence_static_gate test_independence_negative_control |
+| 2.10 | 归一化口径对齐 | 2 | `tests/test_recheck.py -k normalize` → 2：test_normalize_five_items_alignment test_normalize_ngram_hashes_match_dj |
+| 2.10 | n-gram 集合交叉验证 | 2 | `tests/test_recheck.py -k ngram_cross` → 2：test_ngram_cross_validation_sets_equal test_ngram_cross_validation_detects_drift |
+| 2.11 | `safe_parse` 边界 | 4 | `tests/test_safe_math.py -k parse` → 4：test_parse_accepts_whitelist test_parse_rejects_literals test_parse_rejects_nodes_and_names test_parse_error_names_token_and_node |
+| 2.11 | `is_equivalent` 四路 | 2 | `tests/test_safe_math.py -k equivalent` → 2：test_equivalent_four_paths test_equivalent_numeric_tolerance |
+| 2.11 | 白名单扩充流程 | 1 | `tests/test_safe_math.py -k expand_flow` → 1：test_expand_flow |
+| 2.12 | 入口守卫与阶段顺序 | 1 | `tests/test_cli.py -k entry` → 1：test_entry_guarded_by_main |
+| 2.12 | 参数与退出码 | 8 | `tests/test_cli.py -k exit_ or import_failure` → 8：test_exit_zero_writes_three_artifacts test_exit_one_fail_closed_reports_error_code test_exit_two_dependency_missing test_import_failure_maps_to_dependency_missing test_exit_two_unclassified test_exit_two_attribution_timeout test_exit_three_usage_error test_exit_one_decontam_index_empty |
+| 2.12 | `--only <stage>` 剥离路径 | 2 | `tests/test_cli.py -k only_stage` → 2：test_only_stage_strips_internal_columns_before_stage test_only_stage_internal_column_leak_fails_closed |
+| 2.13 | 用例 A 三重命中 | 1 | `tests/test_integration.py -k case_a` → 1：test_case_a_triple_hit_attributed_to_clean |
+| 2.13 | 用例 B 重复 + 污染 | 1 | `tests/test_integration.py -k case_b` → 1：test_case_b_duplicate_absorbs_contamination |
+| 2.13 | 用例 C 换 `STAGE_ORDER` | 1 | `tests/test_integration.py -k case_c` → 1：test_case_c_probe_order_keeps_delivered_set |
+| 2.13 | 用例 D 大簇 | 1 | `tests/test_integration.py -k case_d` → 1：test_case_d_large_cluster_and_overflow |
+| 2.13 | 用例 E 契约失败行 | 2 | `tests/test_integration.py -k case_e` → 2：test_case_e_contract_reject_keeps_original_id test_case_e_index_out_of_range_exits_two |
+| 2.13 | 用例 F 人为漏记 | 2 | `tests/test_integration.py -k case_f` → 2：test_case_f_verifier_samples_deliver test_case_f_dropped_without_attribution_exits_one |
+
+解析项数 = 50；命中 0 的项 = 0；命令无法解析的项 = 0

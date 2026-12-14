@@ -1,0 +1,25 @@
+== p014_perf == exe=D:\SFT-env\data-layer\Scripts\python.exe
+== utc=2026-12-13T03:00:21Z ==
+
+== A 配置读数（不判达标）==
+  verify_exec.EXEC_TIMEOUT_S = 10
+  --attribution-timeout 默认 = 300
+  --num-proc 默认 = 1
+
+== B 端到端 wall（进程内 cli.main，不含解释器启动与 import）==
+  [raw.jsonl] raw.jsonl 行数=9 字节=4338
+    全流程（8 阶段）exit=0 wall=37.988s delivered=2 rejects=7 manifest.records=2
+    拒因分布（stage: 条数）= {'dedup': 4, 'decontam': 3}
+  [verifier_samples.jsonl] verifier_samples.jsonl 行数=6 字节=2986
+    全流程（8 阶段）exit=0 wall=47.243s delivered=4 rejects=2 manifest.records=4
+    拒因分布（stage: 条数）= {'verify_math': 1, 'verify_exec': 1}
+    timeout 样本 id=v3 evidence={'timeout_s': 10, 'cwd_isolated': True, 'network_guard': 'python-level', 'exit_code': None, 'stdout_tail': '', 'stderr_tail': ''}
+
+== C MinHash 簇归因规模（--only dedup）==
+  [minhash_cluster.jsonl] minhash_cluster.jsonl 行数=65 字节=34654
+    --only dedup exit=0 wall=8.148s rejects=62 evidence.cluster_size 最大值=40
+    外溢 ref=reject-log.overflow/dedup-b01.json 引用条数=39 cluster_size=40 members=40 字节=580
+    单条 reject 序列化最大字节=330（I-13 上界 65536）
+
+== D 口径声明 ==
+  本探针不设阈值、不判达标；真实数据规模不在本批判据面（U-19）。

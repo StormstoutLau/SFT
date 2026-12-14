@@ -1,0 +1,65 @@
+== p014_round2_checks == exe=D:\SFT-env\data-layer\Scripts\python.exe
+== python=3.12.10 ts=2026-12-10T10:42:03+00:00 ==
+
+== A Requires-Python 原始读数（处置发现 2）==
+             numpy = {'version': '2.5.5', 'Requires-Python': '>=3.12'}
+            pandas = {'version': '3.1.2', 'Requires-Python': '>=3.11'}
+           pyarrow = {'version': '26.0.1', 'Requires-Python': '>=3.11'}
+           pandera = {'version': '0.36.0', 'Requires-Python': '>=3.10'}
+          datasets = {'version': '5.2.0', 'Requires-Python': '>=3.10.0'}
+    py-data-juicer = {'version': '1.6.3', 'Requires-Python': '<4,>=3.10'}
+               ray = {'version': '2.61.0', 'Requires-Python': '>=3.10'}
+             sympy = {'version': '1.14.0', 'Requires-Python': '>=3.9'}
+               dvc = {'version': '3.67.1', 'Requires-Python': '>=3.9'}
+            pytest = {'version': '9.2.0', 'Requires-Python': '>=3.10'}
+             regex = {'version': '2026.12.8', 'Requires-Python': '>=3.11'}
+  [PASS] numpy Requires-Python 读数非空 — >=3.12
+
+== B compute_stats_single 存在性（处置发现 4 / 总评）==
+  类内含 stats 的成员: ['compute_stats_batched', 'compute_stats_single']
+  hasattr(cls, 'compute_stats_single') = True
+  signature = (self, sample, context=False)
+  定义于 = data_juicer.ops.filter.benchmark_contamination_filter.BenchmarkContaminationFilter.compute_stats_single
+  源码行号 = L294-L309（16 行）
+  首行 =     def compute_stats_single(self, sample, context=False):
+  是否公开名（无前导下划线）= True
+  继承来源 = 本类自定义
+  vars(cls) 内的 compute_stats* = ['compute_stats_single']
+  [PASS] compute_stats_single 存在（总评「必崩」断言被读数检验）
+
+== C pandera 0.36.0 嵌套 dtype 构造器（处置发现 3）==
+  pandera.dtypes 公开名共 40 个；含 List/Struct/Array 的 = []
+  pandera.__version__ = 0.36.0
+  hasattr(pandera.dtypes, 'List') = False
+  hasattr(pandera.dtypes, 'Struct') = False
+  hasattr(pandera.dtypes, 'Array') = False
+  [PASS] pandera.dtypes 嵌套类型读数已取（不预判结论）
+
+== D data_juicer 模块顶层 _install_package / LazyLoader 调用点（处置发现 11）==
+  site-packages 根 = D:\SFT-env\data-layer\Lib\site-packages\data_juicer
+  全量出现次数（_install_package + LazyLoader(）= 267
+  **模块顶层调用点** = 0
+  [PASS] 模块顶层 _install_package / LazyLoader 调用点已枚举
+
+== E sympy tests 可作 golden vector 的候选规模（处置发现 14）==
+  sympy 根 = D:\SFT-env\data-layer\Lib\site-packages\sympy
+  tests/test_*.py 文件数 = 612
+  其中 sympy/core/tests/ 下 = 40
+  sympy/core/tests/ 内 `assert ... == ...` 行数 = 4547
+  候选样例（前 5 个 core 测试文件）:
+    core/tests/test_args.py
+    core/tests/test_arit.py
+    core/tests/test_assumptions.py
+    core/tests/test_basic.py
+    core/tests/test_cache.py
+  [PASS] sympy 候选规模读数已取
+
+== F 3.12 新增 API 在本解释器是否可用（处置发现 15）==
+  itertools.batched = True（python 3.12.10）
+  pathlib.Path.walk = True（python 3.12.10）
+  typing.override = True（python 3.12.10）
+  [PASS] 3.12 新增 API 可用性读数已取
+
+== 汇总 ==
+  FAILURES = []
+ALL CHECKS PASS

@@ -1,0 +1,48 @@
+== p014_pandera_nested ==
+== exe=D:\SFT-env\data-layer\Scripts\python.exe
+== python=3.12.10 pandera=0.36.0 pandas=3.1.2 pyarrow=26.0.1 ts=2026-12-10T10:49:12+00:00 ==
+
+== A 嵌套类型成员枚举 ==
+  pandera.dtypes 首字母大写名 = 40；含 List/Struct/Array = []
+  pandera.dtypes 全部非下划线名 = 62；含 List/Struct/Array = []
+  pandas_engine 含 List/Struct/Array 的成员 = ['ArrowList', 'ArrowStruct', 'PythonList']
+  narwhals_engine 含 List/Struct/Array 的成员 = ['List', 'Struct']
+  polars 未安装: ModuleNotFoundError: No module named 'polars'
+  polars_engine 导入失败: ModuleNotFoundError: No module named 'polars'
+  [PASS] pandera.dtypes 两种口径均无 List/Struct/Array
+
+== B polars 安装状态 ==
+  polars_installed = False
+
+== C PythonList（object 列）==
+  PythonList / object(list[dict]): validate **通过**（无异常）
+  PythonList / object(str): validate 抛 SchemaError: expected series 'messages' to have type <class 'list'>, got str
+  PythonList / object(list[int]): validate **通过**（无异常）
+  [PASS] PythonList 对 list[dict] 通过（⇒ 不校验元素 schema）
+  [PASS] PythonList 对 list[int] 亦通过（⇒ 元素类型完全不受检）
+  [PASS] PythonList 对 str 报错（⇒ 只判「是不是 list」）
+
+== D ArrowList ==
+  ArrowList / object(list[dict]): validate 抛 SchemaError: expected series 'messages' to have type list<item: string>[pyarrow], got object
+  构造 ArrowDtype 列 dtype = list<item: struct<role: string, content: string>>[pyarrow]
+  ArrowList / ArrowDtype(list<struct<role,content>>): validate 抛 SchemaError: expected series 'messages' to have type list<item: string>[pyarrow], got list<item: struct<role: string, content: string>>[pyarrow]
+
+== E ArrowStruct ==
+  ArrowStruct / object(dict): validate 抛 SchemaError: expected series 'messages' to have type struct<>[pyarrow], got object
+
+== F narwhals List / Struct（经 pandas API）==
+  narwhals.List / object(list[dict]): 构造期抛 TypeError: dtype '<class 'pandera.engines.narwhals_engine.List'>' not understood
+  narwhals.Struct / object(list[dict]): 构造期抛 TypeError: dtype '<class 'pandera.engines.narwhals_engine.Struct'>' not understood
+
+== G 顶层 import pandera vs import pandera.pandas（子进程复现）==
+  top_level: rc=0 弃用警告=True
+    | <string>:1: FutureWarning: Importing pandas-specific classes and functions from the
+    | top-level pandera module will be **removed in a future version of pandera**.
+    | If you're using pandera to validate pandas objects, we highly recommend updating
+    | your import:
+  pandera_pandas: rc=0 弃用警告=False
+  [PASS] 顶层 pandera 的弃用警告已被子进程复现（Step 9 导入路径判据）
+
+READINGS {"members": {"dtypes_upper_count": 40, "dtypes_upper_hits": [], "dtypes_all_count": 62, "dtypes_all_hits": [], "pandas_engine": ["ArrowList", "ArrowStruct", "PythonList"], "narwhals_engine": ["List", "Struct"], "polars_engine": []}, "polars_installed": false, "python_list": {"object_list_of_dict": {"stage": "validate", "ok": true, "error": null}, "object_str": {"stage": "validate", "ok": false, "error": "SchemaError: expected series 'messages' to have type <class 'list'>, got str"}, "object_list_of_int": {"stage": "validate", "ok": true, "error": null}}, "arrow_list": {"object": {"stage": "validate", "ok": false, "error": "SchemaError: expected series 'messages' to have type list<item: string>[pyarrow], got object"}, "arrow_list_of_struct": {"stage": "validate", "ok": false, "error": "SchemaError: expected series 'messages' to have type list<item: string>[pyarrow], got list<item: struct<role: string, content: string>>[pyarrow]"}}, "arrow_struct": {"object": {"stage": "validate", "ok": false, "error": "SchemaError: expected series 'messages' to have type struct<>[pyarrow], got object"}}, "narwhals": {"List": {"stage": "construct", "ok": false, "error": "TypeError: dtype '<class 'pandera.engines.narwhals_engine.List'>' not understood"}, "Struct": {"stage": "construct", "ok": false, "error": "TypeError: dtype '<class 'pandera.engines.narwhals_engine.Struct'>' not understood"}}, "import_path": {"top_level": {"rc": 0, "deprecation_in_stderr": true, "stderr_head": ["<string>:1: FutureWarning: Importing pandas-specific classes and functions from the", "top-level pandera module will be **removed in a future version of pandera**.", "If you're using pandera to validate pandas objects, we highly recommend updating", "your import:"]}, "pandera_pandas": {"rc": 0, "deprecation_in_stderr": false, "stderr_head": []}}}
+
+ALL CHECKS PASS

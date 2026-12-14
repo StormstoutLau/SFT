@@ -5,3 +5,8 @@ __pycache__/
 # ★ 代理相关一律不推送远程（用户指令 2026-11-12）：含 Outline access key / 节点地址等凭据
 local/
 spec/station-proxy/
+
+# P-014 数据层探测日志与临时抓取脚本（不推远程）；venv 实际位于仓外 D:\SFT-env\data-layer
+# .venv-data/ 保留为防护项：若日后有人在仓内重建同名环境，避免 site-packages 被提交
+.venv-data/
+tmp/
